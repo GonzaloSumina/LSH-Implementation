@@ -1,0 +1,44 @@
+
+#ifndef LSH_INDEX_H
+#define LSH_INDEX_H
+
+#include <vector>
+#include <unordered_map>
+#include <cstddef>
+
+using namespace std;
+
+class LSHIndex {
+
+private:
+
+    int dimension;
+    int num_tables;
+    int hashes_per_table;
+    float bucket_width;
+
+    //Proyecciones aleatorias: tabla -> funcion -> dimensiones
+    vector<vector<vector<float>>> projections;
+
+    //Desplazamientos: tabla -> funcion
+    vector<vector<float>> offsets;
+
+    //Tablas hash: clave -> identificadores de vectores
+    vector<unordered_map<size_t, vector<int>>> tables;
+
+public:
+
+    LSHIndex(int dimension, int num_tables,
+             int hashes_per_table, float bucket_width);
+
+    // calcula hash -> tabla
+    size_t hash_vector(const vector<float>& v, int table_id);
+
+    // Inserta
+    void add(int id, const vector<float>& v);
+
+    // k vecinos aprox
+    vector<int> search(const vector<float>& query, int k);
+};
+
+#endif
