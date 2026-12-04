@@ -60,5 +60,7 @@ size_t LSHIndex::hash_vector(const vector<float> & v, int table_id){
         int hash_value = floor(value/bucket_width);
     }
     // Uso de MurmurHash3 (finalizer de 32 bits)
-
+    /*
+    // Aqui va el MurmurHash3
+    */
 }
