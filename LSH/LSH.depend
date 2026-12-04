@@ -1,11 +1,19 @@
 # depslib dependency file v1.0
-1796332202 source:/home/gonzalonsq/Documentos/EDA/USearch/cpp/LSH/lsh_index.cpp
+1796420570 source:/home/gonzalonsq/Documentos/EDA/USearch/cpp/LSH/lsh_index.cpp
+	"lsh_index.h"
+	<unordered_set>
+	<iostream>
+	<cmath>
+	<random>
+	<functional>
+	<cstdint>
+	<utility>
 
 1796334865 source:/home/gonzalonsq/Documentos/EDA/USearch/cpp/LSH/test_lsh.cpp
 	<iostream>
 	"lsh_index.h"
 
-1796414945 /home/gonzalonsq/Documentos/EDA/USearch/cpp/LSH/lsh_index.h
+1796417676 /home/gonzalonsq/Documentos/EDA/USearch/cpp/LSH/lsh_index.h
 	<vector>
 	<unordered_map>
 	<cstddef>

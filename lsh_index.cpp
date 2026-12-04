@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "lsh_index.h"
 #include <unordered_set>
 #include <iostream>
@@ -62,9 +63,8 @@ LSHIndex::LSHIndex(int dimension, int num_tables,
     }
 }
 
-size_t LSHIndex::hash_vector(const vector<float> & v, int table_id){
+uint64_t LSHIndex::hash_vector(const vector<float> & v, int table_id){
     uint64_t combined_hash = 0;
-    data[id] = v;
     for(int j=0; j<hashes_per_table; j++){
         float dot_product=0;
         for(int i=0; i<dimension;i++){
@@ -79,6 +79,9 @@ size_t LSHIndex::hash_vector(const vector<float> & v, int table_id){
 }
 
 void LSHIndex::add(int id, const vector<float>& v) {
+    if (id < 0 || v.size() != static_cast<size_t>(dimension)) {
+        return;
+    }
     if (id >= static_cast<int>(data.size())) {
         data.resize(id + 1);
     }
@@ -90,8 +93,10 @@ void LSHIndex::add(int id, const vector<float>& v) {
         tables[i][key].push_back(id);
     }
 }
-
 vector<int> LSHIndex::search(const vector<float>& query, int k) {
+    if (query.size() != static_cast<size_t>(dimension) || k <= 0) {
+        return {};
+    }
     vector<int> candidates;
 
     for (int i = 0; i < num_tables; i++) {
@@ -105,13 +110,22 @@ vector<int> LSHIndex::search(const vector<float>& query, int k) {
         }
     }
     // Eliminar identificadores repetidos.
-    unordered_set<int> unique_candidates(
-        candidates.begin(), candidates.end()
-    );
+    unordered_set<int> unique_candidates(candidates.begin(), candidates.end());
 
-    candidates.assign(
-        unique_candidates.begin(), unique_candidates.end()
-    );
+    vector<pair<float, int>> distances;
+    for(int id: unique_candidates){
+        float distance = 0.0f;
 
-    return candidates;
+        for(int d=0; d<dimension; d++){
+            float diff = query[d] - data[id][d];
+            distance += diff * diff;
+        }
+        distances.push_back({distance, id});
+    }
+    sort(distances.begin(),distances.end());
+    vector<int> result;
+    for(int i=0; i < k && i < static_cast<int>(distances.size()); i++) {
+        result.push_back(distances[i].second);
+    }
+    return result;
 }
