@@ -15,13 +15,13 @@ private:
     int dimension;
     int num_tables;
     int hashes_per_table;
-    float bucket_width;
+    float bucket_width; // w = ancho del bucket
 
     //Proyecciones aleatorias: tabla -> funcion -> dimensiones
-    vector<vector<vector<float>>> projections;
+    vector<vector<vector<float>>> projections; // a = vector aleatorio almacenado en este
 
     //Desplazamientos: tabla -> funcion
-    vector<vector<float>> offsets;
+    vector<vector<float>> offsets; // b = desplazamiento almacenado en offsets
 
     //Tablas hash: clave -> identificadores de vectores
     vector<unordered_map<size_t, vector<int>>> tables;
