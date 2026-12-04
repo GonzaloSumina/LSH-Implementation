@@ -1,9 +1,22 @@
 #include "lsh_index.h"
-
+#include <unordered_set>
 #include <iostream>
 #include <cmath>
 #include <random>
 #include <functional>
+#include <cstdint>
+#include <utility>
+
+uint64_t fmix64(uint64_t h)
+{
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    h *= 0xc4ceb9fe1a85ec53ULL;
+    h ^= h >> 33;
+
+    return h;
+}
 
 LSHIndex::LSHIndex(int dimension, int num_tables,
                    int hashes_per_table, float bucket_width)
@@ -50,7 +63,8 @@ LSHIndex::LSHIndex(int dimension, int num_tables,
 }
 
 size_t LSHIndex::hash_vector(const vector<float> & v, int table_id){
-    size_t final_hash = 0;
+    uint64_t combined_hash = 0;
+    data[id] = v;
     for(int j=0; j<hashes_per_table; j++){
         float dot_product=0;
         for(int i=0; i<dimension;i++){
@@ -58,9 +72,46 @@ size_t LSHIndex::hash_vector(const vector<float> & v, int table_id){
         }
         float value = dot_product+offsets[table_id][j];
         int hash_value = floor(value/bucket_width);
+
+        combined_hash = combined_hash * 31 + static_cast<uint64_t>(hash_value);
     }
-    // Uso de MurmurHash3 (finalizer de 32 bits)
-    /*
-    // Aqui va el MurmurHash3
-    */
+    return fmix64(combined_hash);
+}
+
+void LSHIndex::add(int id, const vector<float>& v) {
+    if (id >= static_cast<int>(data.size())) {
+        data.resize(id + 1);
+    }
+
+    data[id] = v;
+    for (int i = 0; i < num_tables; i++) {
+        uint64_t key = hash_vector(v, i);
+
+        tables[i][key].push_back(id);
+    }
+}
+
+vector<int> LSHIndex::search(const vector<float>& query, int k) {
+    vector<int> candidates;
+
+    for (int i = 0; i < num_tables; i++) {
+        uint64_t key = hash_vector(query, i);
+        auto it = tables[i].find(key);
+        if (it != tables[i].end()) {
+            vector<int>& bucket = it->second;
+            for (int id : bucket) {
+                candidates.push_back(id);
+            }
+        }
+    }
+    // Eliminar identificadores repetidos.
+    unordered_set<int> unique_candidates(
+        candidates.begin(), candidates.end()
+    );
+
+    candidates.assign(
+        unique_candidates.begin(), unique_candidates.end()
+    );
+
+    return candidates;
 }
